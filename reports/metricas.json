@@ -1,0 +1,130 @@
+{
+  "registros": 52,
+  "entrenamiento": 41,
+  "prueba": 11,
+  "variables": [
+    "anio",
+    "kilometraje",
+    "marca",
+    "modelo",
+    "ciudad",
+    "provincia"
+  ],
+  "resultados_prueba": {
+    "Línea base (mediana por marca)": {
+      "MAE": 6675.45,
+      "RMSE": 8413.18,
+      "R2": -0.1505,
+      "MAE_pct_mediana": 44.6
+    },
+    "Regresión lineal (Ridge)": {
+      "MAE": 3913.83,
+      "RMSE": 5138.5,
+      "R2": 0.5708,
+      "MAE_pct_mediana": 26.2,
+      "MAE_validacion_cruzada": 2459.76
+    },
+    "Random Forest": {
+      "MAE": 4259.17,
+      "RMSE": 6109.61,
+      "R2": 0.3933,
+      "MAE_pct_mediana": 28.5,
+      "MAE_validacion_cruzada": 2639.47
+    },
+    "Gradient Boosting": {
+      "MAE": 4346.88,
+      "RMSE": 6818.18,
+      "R2": 0.2444,
+      "MAE_pct_mediana": 29.1,
+      "MAE_validacion_cruzada": 2136.72
+    }
+  },
+  "mae_validacion_cruzada": {
+    "Regresión lineal (Ridge)": 2459.76,
+    "Random Forest": 2639.47,
+    "Gradient Boosting": 2136.72
+  },
+  "modelo_elegido": "Gradient Boosting",
+  "mejora_mae_vs_base_pct": 34.9,
+  "validacion_cruzada_repetida": {
+    "Línea base (mediana por marca)": {
+      "MAE_media": 5031.86,
+      "MAE_desv": 882.43,
+      "RMSE_media": 6782.57,
+      "RMSE_desv": 1096.71,
+      "evaluaciones": 15
+    },
+    "Regresión lineal (Ridge)": {
+      "MAE_media": 2805.74,
+      "MAE_desv": 761.56,
+      "RMSE_media": 3799.96,
+      "RMSE_desv": 1153.7,
+      "evaluaciones": 15
+    },
+    "Random Forest": {
+      "MAE_media": 3139.2,
+      "MAE_desv": 1135.38,
+      "RMSE_media": 4448.35,
+      "RMSE_desv": 1433.31,
+      "evaluaciones": 15
+    },
+    "Gradient Boosting": {
+      "MAE_media": 2929.72,
+      "MAE_desv": 982.12,
+      "RMSE_media": 4184.71,
+      "RMSE_desv": 1546.84,
+      "evaluaciones": 15
+    }
+  },
+  "error_por_tramo_de_precio": {
+    "8899-11395 USD": {
+      "anuncios": 3,
+      "mae_usd": 2088.0
+    },
+    "11395-14960 USD": {
+      "anuncios": 3,
+      "mae_usd": 8271.0
+    },
+    "14960-15685 USD": {
+      "anuncios": 2,
+      "mae_usd": 2139.0
+    },
+    "15685-37500 USD": {
+      "anuncios": 3,
+      "mae_usd": 4153.0
+    }
+  },
+  "marcas_con_mayor_error": {
+    "Nissan": {
+      "anuncios": 7,
+      "mae_usd": 5817.0
+    }
+  },
+  "importancia_variables": [
+    {
+      "variable": "anio",
+      "aumento_MAE_USD": 3427.34
+    },
+    {
+      "variable": "marca",
+      "aumento_MAE_USD": 1649.4
+    },
+    {
+      "variable": "provincia",
+      "aumento_MAE_USD": 33.52
+    },
+    {
+      "variable": "ciudad",
+      "aumento_MAE_USD": 26.74
+    },
+    {
+      "variable": "kilometraje",
+      "aumento_MAE_USD": 23.33
+    },
+    {
+      "variable": "modelo",
+      "aumento_MAE_USD": -35.29
+    }
+  ],
+  "entrenado_en": "2026-12-14T21:41:21+00:00"
+}

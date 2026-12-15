@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cuánto vale este auto? · Autos usados Ecuador</title>
+<style>
+  :root { --fondo:#f4f6f9; --tarjeta:#fff; --texto:#1c2430; --suave:#5d6b7c; --acento:#d2381f; --borde:#d9dfe7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#12161c; --tarjeta:#1b222b; --texto:#e8edf3; --suave:#9aa7b5; --acento:#ff6a4d; --borde:#2d3846; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fondo); color:var(--texto); }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: var(--suave); }
+  .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:20px; }
+  .rejilla { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width:520px){ .rejilla { grid-template-columns: 1fr; } }
+  label { display:block; font-size:.85rem; color:var(--suave); margin-bottom:4px; }
+  input, select { width:100%; padding:10px; font-size:1rem; border:1px solid var(--borde); border-radius:8px; background:var(--fondo); color:var(--texto); }
+  button { margin-top:18px; width:100%; padding:12px; font-size:1rem; font-weight:600; color:#fff; background:var(--acento); border:0; border-radius:8px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #resultado { margin-top:20px; display:none; }
+  .precio { font-size:2.2rem; font-weight:700; margin:0; }
+  .rango { color:var(--suave); margin:4px 0 0; }
+  .aviso { margin-top:10px; padding:10px; border-radius:8px; border:1px solid var(--acento); font-size:.9rem; }
+  .error { color: var(--acento); margin-top:12px; }
+  footer { margin-top:22px; font-size:.8rem; color:var(--suave); line-height:1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>¿Cuánto vale este auto?</h1>
+  <p class="sub">Estimación del precio publicado de un auto usado en Ecuador a partir de anuncios de Patiotuerca Ecuador.</p>
+
+  <div class="tarjeta">
+    <div class="rejilla">
+      <div><label for="marca">Marca</label><select id="marca"></select></div>
+      <div><label for="modelo">Modelo</label><input id="modelo" list="lista-modelos" placeholder="Ej.: Frontier" autocomplete="off"><datalist id="lista-modelos"></datalist></div>
+      <div><label for="anio">Año</label><input id="anio" type="number" min="1980" max="2027" placeholder="2020"></div>
+      <div><label for="km">Kilometraje (km)</label><input id="km" type="number" min="0" placeholder="80000"></div>
+      <div style="grid-column:1/-1"><label for="ciudad">Ciudad (opcional)</label><select id="ciudad"><option value="">— sin indicar —</option></select></div>
+    </div>
+    <button id="btn">Estimar precio</button>
+    <div class="error" id="error"></div>
+
+    <div id="resultado">
+      <p class="rango">Precio estimado</p>
+      <p class="precio" id="precio"></p>
+      <p class="rango" id="rango"></p>
+      <div class="aviso" id="avisos" style="display:none"></div>
+    </div>
+  </div>
+
+  <footer id="pie">Cargando información del modelo…</footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const usd = n => n.toLocaleString("es-EC", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+let opciones = null;
+
+async function iniciar() {
+  try {
+    const [o, h] = await Promise.all([fetch("/opciones"), fetch("/health")]);
+    if (!o.ok) throw new Error((await o.json()).detail || "Modelo no disponible");
+    opciones = await o.json();
+    const salud = await h.json();
+    $("marca").innerHTML = '<option value="">Elige una marca…</option>' +
+      opciones.marcas.map(m => `<option>${m}</option>`).join("");
+    $("ciudad").innerHTML += opciones.ciudades.map(c => `<option>${c}</option>`).join("");
+    const m = salud.metricas_prueba;
+    $("pie").textContent = `Modelo: ${salud.modelo} · entrenado con ${salud.registros_entrenamiento} anuncios · ` +
+      `error medio en datos de prueba ≈ ${usd(m.MAE)}. Es una referencia, no una tasación: el precio es el publicado, ` +
+      `no el de venta final.`;
+  } catch (e) {
+    $("error").textContent = "No se pudo cargar el modelo: " + e.message;
+    $("pie").textContent = "";
+    $("btn").disabled = true;
+  }
+}
+
+$("marca").addEventListener("change", () => {
+  const ms = (opciones.modelos_por_marca[$("marca").value] || []);
+  $("lista-modelos").innerHTML = ms.map(m => `<option value="${m}">`).join("");
+  $("modelo").value = "";
+});
+
+$("btn").addEventListener("click", async () => {
+  $("error").textContent = "";
+  $("resultado").style.display = "none";
+  if (!$("marca").value || !$("anio").value) { $("error").textContent = "Indica al menos la marca y el año."; return; }
+  const cuerpo = {
+    marca: $("marca").value,
+    modelo: $("modelo").value || null,
+    anio: parseInt($("anio").value, 10),
+    kilometraje: $("km").value === "" ? null : parseInt($("km").value, 10),
+    ciudad: $("ciudad").value || null,
+  };
+  $("btn").disabled = true;
+  try {
+    const r = await fetch("/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Revisa los datos ingresados.");
+    $("precio").textContent = usd(d.precio_estimado_usd);
+    $("rango").textContent = `Referencia: entre ${usd(d.rango_referencial_usd[0])} y ${usd(d.rango_referencial_usd[1])} (± el error medio del modelo)`;
+    const av = $("avisos");
+    av.style.display = d.avisos.length ? "block" : "none";
+    av.textContent = d.avisos.join(" ");
+    $("resultado").style.display = "block";
+  } catch (e) {
+    $("error").textContent = e.message;
+  } finally {
+    $("btn").disabled = false;
+  }
+});
+
+iniciar();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "registros_originales": 54,
+  "registros_validos": 52,
+  "rechazados_por_motivo": {
+    "posible_republicacion": 2
+  },
+  "cumple_minimo_1000": false,
+  "faltantes_pct": {
+    "marca": 0.0,
+    "modelo": 0.0,
+    "anio": 0.0,
+    "kilometraje": 0.0,
+    "precio_usd": 0.0,
+    "transmision": 100.0,
+    "combustible": 100.0,
+    "carroceria": 100.0,
+    "ciudad": 0.0,
+    "provincia": 11.5
+  },
+  "resumen_numerico": {
+    "anio": {
+      "count": 52.0,
+      "mean": 2017.3,
+      "std": 5.8,
+      "min": 1994.0,
+      "25%": 2015.5,
+      "50%": 2019.0,
+      "75%": 2020.0,
+      "max": 2025.0
+    },
+    "kilometraje": {
+      "count": 52.0,
+      "mean": 123095.8,
+      "std": 72416.7,
+      "min": 20000.0,
+      "25%": 66533.0,
+      "50%": 111967.5,
+      "75%": 154899.2,
+      "max": 379566.0
+    },
+    "precio_usd": {
+      "count": 52.0,
+      "mean": 19244.0,
+      "std": 7369.5,
+      "min": 8900.0,
+      "25%": 14575.0,
+      "50%": 16700.0,
+      "75%": 24225.0,
+      "max": 37500.0
+    }
+  },
+  "registros_por_marca": {
+    "Nissan": 33,
+    "Kia": 19
+  }
+}

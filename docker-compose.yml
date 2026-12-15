@@ -1,0 +1,18 @@
+# Solo la base de datos va en Docker. Nombres y puertos propios para no chocar con otros proyectos.
+services:
+  db:
+    image: postgres:16
+    container_name: autos_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-autos_db}
+      POSTGRES_USER: ${DB_USER:-autos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-autos_pass}
+    ports:
+      - "${DB_PORT:-5455}:5432"
+    volumes:
+      - autos_pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  autos_pgdata:
